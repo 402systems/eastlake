@@ -15,6 +15,7 @@ interface Env {
   DB_DEMO_API: Fetcher;
   FRIEND_TRACKER_API: Fetcher;
   NFL_SURVIVOR_API: Fetcher;
+  PARLEY_API: Fetcher;
 }
 
 export default {
@@ -51,6 +52,11 @@ export default {
       const targetUrl = `${url.origin}${newPath}${url.search}`;
       const newRequest = new Request(targetUrl, request);
       response = await env.NFL_SURVIVOR_API.fetch(newRequest);
+    } else if (url.pathname.startsWith('/parley')) {
+      const newPath = url.pathname.replace('/parley', '');
+      const targetUrl = `${url.origin}${newPath}${url.search}`;
+      const newRequest = new Request(targetUrl, request);
+      response = await env.PARLEY_API.fetch(newRequest);
     } else {
       response = new Response('Not found', { status: 404 });
     }
