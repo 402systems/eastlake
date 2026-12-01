@@ -1,0 +1,55 @@
+[
+  { "id": "dative-missing", "said": "ನಾನು ಅಂಗಡಿ ಹೋದೆ", "expect": ["ಅಂಗಡಿಗೆ"] },
+  {
+    "id": "tense-future-past",
+    "said": "ನಾನು ನಾಳೆ ಮೈಸೂರಿಗೆ ಹೋದೆ",
+    "expect": ["ಹೋಗ"]
+  },
+  {
+    "id": "honorific-sir",
+    "said": "ಸರ್, ನೀನು ಎಲ್ಲಿಂದ ಬಂದೆ?",
+    "expect": ["ನೀವು"]
+  },
+  {
+    "id": "gender-agreement",
+    "said": "ಅವಳು ನಿನ್ನೆ ಬಂದನು",
+    "expect": ["ಬಂದಳು"]
+  },
+  {
+    "id": "dative-subject-verb",
+    "said": "ನನಗೆ ಕನ್ನಡ ಬರುತ್ತೇನೆ",
+    "expect": ["ಬರುತ್ತದೆ|ಬರುತ್ತೆ"]
+  },
+  {
+    "id": "dative-subject-beku",
+    "said": "ನಾನು ಒಂದು ಕಾಫಿ ಬೇಕು",
+    "expect": ["ನನಗೆ"]
+  },
+  {
+    "id": "tense-yesterday-present",
+    "said": "ಅವರು ನಿನ್ನೆ ಸಿನಿಮಾ ನೋಡುತ್ತಾರೆ",
+    "expect": ["ನೋಡಿದ"]
+  },
+  {
+    "id": "vocab-eat-drink",
+    "said": "ನಾನು ಬೆಳಿಗ್ಗೆ ನೀರು ತಿಂದೆ",
+    "expect": ["ಕುಡಿದೆ"]
+  },
+  {
+    "id": "locative-vs-dative",
+    "said": "ನಾನು ಈಗ ಮನೆಯಲ್ಲಿ ಹೋಗುತ್ತೇನೆ",
+    "expect": ["ಮನೆಗೆ"]
+  },
+  { "id": "clean-coffee", "said": "ನಾನು ಬೆಳಿಗ್ಗೆ ಕಾಫಿ ಕುಡಿದೆ", "expect": [] },
+  { "id": "clean-name", "said": "ನಿಮ್ಮ ಹೆಸರು ಏನು?", "expect": [] },
+  {
+    "id": "clean-colloquial",
+    "said": "ಊಟ ಆಯ್ತಾ? ನಾನು ಈಗ ಮನೆಗೆ ಹೋಗ್ತೀನಿ",
+    "expect": []
+  },
+  {
+    "id": "clean-kanglish",
+    "said": "ಇವತ್ತು office ಗೆ late ಆಯ್ತು, traffic ತುಂಬಾ ಇತ್ತು",
+    "expect": []
+  }
+]

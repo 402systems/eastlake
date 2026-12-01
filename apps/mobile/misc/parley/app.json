@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Parley",
+    "slug": "parley",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "parley",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.402systems.parley",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Parley listens while you hold the mic button so it can hear your Kannada."
+      }
+    },
+    "android": {
+      "package": "com.fourzerotwo.parley",
+      "permissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Parley listens while you hold the mic button so it can hear your Kannada."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

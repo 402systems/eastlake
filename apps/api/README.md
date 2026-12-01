@@ -7,6 +7,7 @@ apps/api/
   core/api-gateway       — owns api.402systems.com, routes to all workers
   core/db-demo-api       — db demo worker
   misc/friend-tracker-api — friend tracker worker
+  misc/parley-api        — Parley (Kannada voice tutor) worker
 ```
 
 All traffic goes through `api-gateway`. Individual workers are not called directly in production.
@@ -22,6 +23,7 @@ All traffic goes through `api-gateway`. Individual workers are not called direct
 |--------|-------------|
 | api-gateway | `@eastlake/app-core-api-gateway` |
 | friend-tracker-api | `@eastlake/app-misc-friend-tracker-api` |
+| parley-api | `@eastlake/app-misc-parley-api` |
 
 Always redeploy `api-gateway` if you add a new worker or change routing.
 
