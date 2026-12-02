@@ -32,7 +32,11 @@ export default function TabsLayout() {
         options={{
           title: 'Friends',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people-outline" size={size} color={color} />
+            <Ionicons
+              name="people-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -41,7 +45,11 @@ export default function TabsLayout() {
         options={{
           title: 'Events',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="calendar-outline" size={size} color={color} />
+            <Ionicons
+              name="calendar-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -50,7 +58,11 @@ export default function TabsLayout() {
         options={{
           title: 'Groups',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="pricetag-outline" size={size} color={color} />
+            <Ionicons
+              name="pricetag-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
