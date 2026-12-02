@@ -15,7 +15,9 @@
     },
     "android": {
       "package": "com.fourzerotwo.parley",
-      "permissions": ["android.permission.RECORD_AUDIO"]
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -28,6 +30,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "keshavc7",
+    "extra": {
+      "eas": {
+        "projectId": "84ecdc78-dd1d-4994-8a4e-868272624628"
+      }
     }
   }
 }
