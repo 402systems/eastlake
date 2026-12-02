@@ -10,7 +10,7 @@ import {
 import { AppState } from 'react-native';
 import type { User } from '@supabase/supabase-js';
 import { useAuth } from '@eastlake/lib-core-supabase-auth/native/hooks/useAuth';
-import { api, OfflineError } from '../api/client';
+import { api, OfflineError, SessionMissingError } from '../api/client';
 import {
   requestNotificationPermission,
   scheduleEventReminder,
@@ -117,6 +117,8 @@ interface AppContextValue {
   isRefreshing: boolean;
   isSyncing: boolean;
   isOnline: boolean;
+  /** Why the last sync attempt failed; `reauth` means sign in again. */
+  syncIssue: { message: string; reauth: boolean } | null;
   lastSyncedAt: number | null;
   /** Number of writes made offline waiting to sync */
   pendingSyncCount: number;
@@ -286,6 +288,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+  const [syncIssue, setSyncIssue] = useState<{
+    message: string;
+    reauth: boolean;
+  } | null>(null);
+  useEffect(() => {
+    if (isOnline) setSyncIssue(null);
+  }, [isOnline]);
   const [lastSyncedAt, setLastSyncedAtState] = useState<number | null>(null);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
@@ -312,11 +321,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const isLoadingEvents = !!user && !authLoading && events === null;
 
   /** Records connectivity state; returns true when the caller should queue. */
-  const handledOffline = useCallback((err: unknown) => {
-    if (!isOfflineError(err)) return false;
-    setIsOnline(false);
-    return true;
-  }, []);
+  const handledOffline = useCallback(
+    (err: unknown) => {
+      if (!isOfflineError(err)) return false;
+      setIsOnline(false);
+      setSyncIssue({
+        message: err instanceof Error ? err.message : 'Offline',
+        reauth: err instanceof SessionMissingError,
+      });
+      return true;
+    },
+    [setIsOnline]
+  );
 
   // Request notification permission once on mount
   useEffect(() => {
@@ -1156,6 +1172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         isRefreshing,
         isSyncing,
         isOnline,
+        syncIssue,
         lastSyncedAt,
         pendingSyncCount,
         error,

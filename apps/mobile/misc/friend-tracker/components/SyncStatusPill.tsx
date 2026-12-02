@@ -23,8 +23,14 @@ function timeAgo(timestamp: number): string {
  * a sync instead of waiting for the periodic one.
  */
 export function SyncStatusPill() {
-  const { isOnline, isSyncing, pendingSyncCount, lastSyncedAt, syncNow } =
-    useAppContext();
+  const {
+    isOnline,
+    isSyncing,
+    pendingSyncCount,
+    lastSyncedAt,
+    syncNow,
+    syncIssue,
+  } = useAppContext();
 
   // Everything is up to date and online — stay out of the way.
   if (isOnline && !isSyncing && pendingSyncCount === 0 && !lastSyncedAt) {
@@ -36,6 +42,11 @@ export function SyncStatusPill() {
   let label: string;
   if (isSyncing) {
     label = 'Syncing…';
+  } else if (offline && syncIssue?.reauth) {
+    label =
+      pendingSyncCount > 0
+        ? `Sign in to sync · ${pendingSyncCount}`
+        : 'Sign in to sync';
   } else if (offline) {
     label =
       pendingSyncCount > 0
@@ -76,8 +87,29 @@ export function SyncStatusPill() {
 
 /** Full-width banner for screens with room to explain what offline means. */
 export function OfflineBanner() {
-  const { isOnline, pendingSyncCount } = useAppContext();
+  const { isOnline, pendingSyncCount, syncIssue, signOut } = useAppContext();
   if (isOnline) return null;
+
+  if (syncIssue?.reauth) {
+    return (
+      <View style={styles.banner}>
+        <Ionicons
+          name="cloud-offline-outline"
+          size={14}
+          color={colors.warningText}
+        />
+        <Text style={styles.bannerText}>
+          Cloud backup is signed out ({syncIssue.message}). Your data is safe on
+          this device
+          {pendingSyncCount > 0 ? ` (${pendingSyncCount} unsynced)` : ''}. Sign
+          in again to sync.
+        </Text>
+        <Pressable onPress={() => signOut()} hitSlop={8}>
+          <Text style={[styles.bannerText, styles.bannerAction]}>Sign in</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.banner}>
@@ -91,6 +123,7 @@ export function OfflineBanner() {
         {pendingSyncCount > 0
           ? ` and will sync (${pendingSyncCount} pending).`
           : ' and will sync automatically.'}
+        {syncIssue ? ` (${syncIssue.message})` : ''}
       </Text>
     </View>
   );
@@ -118,4 +151,5 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   bannerText: { flex: 1, fontSize: 12, color: colors.warningText },
+  bannerAction: { flex: 0, fontWeight: '700', textDecorationLine: 'underline' },
 });
