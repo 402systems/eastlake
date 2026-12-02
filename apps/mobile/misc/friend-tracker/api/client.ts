@@ -21,6 +21,17 @@ export class OfflineError extends Error {
   }
 }
 
+/**
+ * No usable login session, so nothing can be sent to the API. Not a
+ * connectivity problem: retrying never helps until the user signs in again.
+ */
+export class SessionMissingError extends OfflineError {
+  constructor(message = 'No usable session') {
+    super(message);
+    this.name = 'SessionMissingError';
+  }
+}
+
 let supabase: SupabaseClient | null = null;
 
 function getSupabase(): SupabaseClient {
@@ -35,11 +46,11 @@ async function getAccessToken(): Promise<string> {
   try {
     const { data } = await getSupabase().auth.getSession();
     const token = data.session?.access_token;
-    if (!token) throw new OfflineError('No usable session');
+    if (!token) throw new SessionMissingError('Signed out of cloud sync');
     return token;
   } catch (err) {
     if (err instanceof OfflineError) throw err;
-    throw new OfflineError('Session unavailable');
+    throw new SessionMissingError('Login session unavailable');
   }
 }
 
@@ -71,7 +82,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       },
     });
   } catch (err) {
-    if (isConnectivityFailure(err)) throw new OfflineError();
+    if (isConnectivityFailure(err)) {
+      throw new OfflineError(
+        err instanceof Error && err.name === 'AbortError'
+          ? 'Request timed out'
+          : 'No connection to the server'
+      );
+    }
     throw err;
   } finally {
     clearTimeout(timeout);
