@@ -19,13 +19,36 @@ export interface Transcript {
   language_code: string | null;
 }
 
+/**
+ * Sarvam checks the upload's MIME type and rejects non-standard labels such
+ * as `audio/m4a`, which is what phones send for their AAC recordings. Map
+ * those to the standard type; the bytes are unchanged.
+ */
+const MIME_FIXES: Record<string, string> = {
+  'audio/m4a': 'audio/mp4',
+  'audio/x-m4a': 'audio/mp4',
+  'audio/mp4a-latm': 'audio/mp4',
+};
+
+function sarvamMimeType(audio: Blob, filename: string): string {
+  const type = audio.type.toLowerCase();
+  if (MIME_FIXES[type]) return MIME_FIXES[type];
+  if (type && type !== 'application/octet-stream') return type;
+  return /\.(m4a|mp4)$/i.test(filename)
+    ? 'audio/mp4'
+    : type || 'application/octet-stream';
+}
+
 export async function transcribe(
   apiKey: string,
   audio: Blob,
   filename: string
 ): Promise<Transcript> {
+  const upload = new Blob([await audio.arrayBuffer()], {
+    type: sarvamMimeType(audio, filename),
+  });
   const form = new FormData();
-  form.append('file', audio, filename);
+  form.append('file', upload, filename);
   form.append('model', STT_MODEL);
   form.append('mode', STT_MODE);
   form.append('language_code', 'kn-IN');
