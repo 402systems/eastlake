@@ -19,7 +19,7 @@ import { Composer } from '../../components/Composer';
 import { TutorBubble } from '../../components/TutorBubble';
 import { UserBubble } from '../../components/UserBubble';
 import { useAppContext } from '../../context/AppContext';
-import { playBase64Mp3 } from '../../utils/audio';
+import { speakDevice } from '../../utils/audio';
 import { colors } from '../../utils/colors';
 
 const CURRENT_SESSION_KEY = 'parley:current-session';
@@ -31,17 +31,17 @@ export default function TalkScreen() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [audio, setAudio] = useState<Record<string, string | null>>({});
   const [pending, setPending] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [restoring, setRestoring] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scroll = useRef<ScrollView>(null);
 
+  /** Auto-play uses the free phone voice; HD is tap-only. */
   const autoplay = useCallback(
-    (clip: string | null) => {
-      if (clip && settings.autoPlayReplies)
-        playBase64Mp3(clip).catch(console.warn);
+    (turn: Turn) => {
+      if (settings.autoPlayReplies)
+        speakDevice(turn.tutor.reply.kannada).catch(console.warn);
     },
     [settings.autoPlayReplies]
   );
@@ -75,12 +75,11 @@ export default function TalkScreen() {
       const res = await api.startSession(scenario);
       setSession(res.session);
       setTurns([res.turn]);
-      setAudio({ [res.turn.id]: res.audio });
       await AsyncStorage.setItem(
         CURRENT_SESSION_KEY,
         JSON.stringify({ id: res.session.id, at: Date.now() })
       );
-      autoplay(res.audio);
+      autoplay(res.turn);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start');
     } finally {
@@ -95,12 +94,11 @@ export default function TalkScreen() {
     try {
       const res = await api.takeTurn(session.id, text, rawTranscript);
       setTurns((t) => [...t, res.turn]);
-      setAudio((a) => ({ ...a, [res.turn.id]: res.audio }));
       await AsyncStorage.setItem(
         CURRENT_SESSION_KEY,
         JSON.stringify({ id: session.id, at: Date.now() })
       );
-      autoplay(res.audio);
+      autoplay(res.turn);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -120,7 +118,6 @@ export default function TalkScreen() {
             await AsyncStorage.removeItem(CURRENT_SESSION_KEY);
             setSession(null);
             setTurns([]);
-            setAudio({});
           },
         },
       ]
@@ -252,7 +249,6 @@ export default function TalkScreen() {
               {t.user_text && <UserBubble text={t.user_text} tutor={t.tutor} />}
               <TutorBubble
                 tutor={t.tutor}
-                audio={audio[t.id]}
                 showRomanization={settings.showRomanization}
               />
             </View>

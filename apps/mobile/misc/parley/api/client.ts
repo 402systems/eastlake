@@ -63,7 +63,7 @@ export const api = {
     form.append('file', {
       uri,
       name: 'speech.m4a',
-      type: 'audio/m4a',
+      type: 'audio/mp4',
     } as unknown as Blob);
     return request<{ transcript: string }>('/transcribe', {
       method: 'POST',
@@ -72,7 +72,7 @@ export const api = {
   },
 
   startSession: (scenario: string) =>
-    post<{ session: Session; turn: Turn; audio: string | null }>('/sessions', {
+    post<{ session: Session; turn: Turn }>('/sessions', {
       scenario,
     }),
 
@@ -80,7 +80,7 @@ export const api = {
     request<{ session: Session; turns: Turn[] }>(`/sessions/${id}`),
 
   takeTurn: (sessionId: string, text: string, rawTranscript: string | null) =>
-    post<{ turn: Turn; audio: string | null }>(`/sessions/${sessionId}/turns`, {
+    post<{ turn: Turn }>(`/sessions/${sessionId}/turns`, {
       text,
       raw_transcript: rawTranscript,
     }),

@@ -6,11 +6,10 @@ import { SpeakButton } from './SpeakButton';
 
 interface Props {
   tutor: TutorOutput;
-  audio?: string | null;
   showRomanization: boolean;
 }
 
-export function TutorBubble({ tutor, audio, showRomanization }: Props) {
+export function TutorBubble({ tutor, showRomanization }: Props) {
   const [showEnglish, setShowEnglish] = useState(false);
   const { reply, new_vocab } = tutor;
   return (
@@ -22,7 +21,7 @@ export function TutorBubble({ tutor, audio, showRomanization }: Props) {
       >
         <View style={styles.header}>
           <Text style={styles.kannada}>{reply.kannada}</Text>
-          <SpeakButton text={reply.kannada} audio={audio} />
+          <SpeakButton text={reply.kannada} />
         </View>
         {showRomanization && (
           <Text style={styles.roman}>{reply.romanized}</Text>
