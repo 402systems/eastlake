@@ -10,7 +10,8 @@ app ──audio──▶ /transcribe ──▶ Sarvam Saaras v4 (verbatim mode)
 app ◀─transcript── (you review/edit it)
 app ──text──▶ /sessions/:id/turns ──▶ Claude Haiku 5.5 via OpenRouter (structured output)
                                    ├─▶ parley_items / parley_attempts (SRS)
-app ◀─reply + corrections + MP3 ───┴─▶ Sarvam Bulbul v4 Flash
+app ◀─reply + corrections ─────────┘
+app ──text──▶ /tts (only on HD tap) ──▶ Sarvam Bulbul v4 Flash
 ```
 
 ## Where things live
@@ -43,16 +44,16 @@ Production secrets: `npx wrangler secret put <NAME>` for each of the four.
 
 All of them except `/scenarios` need `Authorization: Bearer <supabase jwt>`.
 
-| Method | Path                  | Body                      | Returns                                       |
-| ------ | --------------------- | ------------------------- | --------------------------------------------- |
-| `GET`  | `/scenarios`          |                           | `[{id, title, emoji}]`                        |
-| `POST` | `/transcribe`         | multipart `file`          | `{transcript, language_code}`                 |
-| `POST` | `/sessions`           | `{scenario}`              | `{session, turn, audio}` (the tutor's opener) |
-| `GET`  | `/sessions/:id`       |                           | `{session, turns}`                            |
-| `POST` | `/sessions/:id/turns` | `{text, raw_transcript?}` | `{turn, audio}`                               |
-| `POST` | `/tts`                | `{text, pace?}`           | `{audio}` (base64 MP3)                        |
-| `GET`  | `/items`              |                           | items, the ones you struggle with most first  |
-| `GET`  | `/items/:id/attempts` |                           | recent right/wrong uses                       |
+| Method | Path                  | Body                      | Returns                                      |
+| ------ | --------------------- | ------------------------- | -------------------------------------------- |
+| `GET`  | `/scenarios`          |                           | `[{id, title, emoji}]`                       |
+| `POST` | `/transcribe`         | multipart `file`          | `{transcript, language_code}`                |
+| `POST` | `/sessions`           | `{scenario}`              | `{session, turn}` (the tutor's opener)       |
+| `GET`  | `/sessions/:id`       |                           | `{session, turns}`                           |
+| `POST` | `/sessions/:id/turns` | `{text, raw_transcript?}` | `{turn}`                                     |
+| `POST` | `/tts`                | `{text, pace?}`           | `{audio}` (base64 MP3)                       |
+| `GET`  | `/items`              |                           | items, the ones you struggle with most first |
+| `GET`  | `/items/:id/attempts` |                           | recent right/wrong uses                      |
 
 `turn.tutor` contains `reply {kannada, romanized, english}`, `corrected_sentence`,
 `corrections[] {you_said, correct, type, explanation, item}`, `used_correctly[]`

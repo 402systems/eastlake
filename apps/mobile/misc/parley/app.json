@@ -15,9 +15,7 @@
     },
     "android": {
       "package": "com.fourzerotwo.parley",
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "permissions": ["android.permission.RECORD_AUDIO"]
     },
     "plugins": [
       "expo-router",

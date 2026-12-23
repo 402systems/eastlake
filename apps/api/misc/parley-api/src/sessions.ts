@@ -1,6 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildSessionContext, recordTurnResults } from './items';
-import { synthesize } from './sarvam';
 import { getScenario } from './scenarios';
 import {
   OPENER_MESSAGE,
@@ -29,16 +28,6 @@ interface StoredTurn extends TurnView {
 
 const TURN_VIEW_COLS = 'id, seq, raw_transcript, user_text, tutor, created_at';
 
-/** TTS failures shouldn't lose a turn: the app can show text and retry audio. */
-async function speak(env: Env, text: string): Promise<string | null> {
-  try {
-    return await synthesize(env.SARVAM_API_KEY, text);
-  } catch (err) {
-    console.error(err);
-    return null;
-  }
-}
-
 async function loadSession(
   db: SupabaseClient,
   userId: string,
@@ -61,7 +50,7 @@ export async function startSession(
   db: SupabaseClient,
   userId: string,
   scenarioId: string
-): Promise<{ session: Session; turn: TurnView; audio: string | null }> {
+): Promise<{ session: Session; turn: TurnView }> {
   const scenario = getScenario(scenarioId);
   const context = await buildSessionContext(db, userId);
 
@@ -85,20 +74,19 @@ export async function startSession(
     { sessionId: session.id }
   );
 
-  const [turn, audio] = await Promise.all([
-    insertTurn(db, {
-      session_id: session.id,
-      user_id: userId,
-      seq: 0,
-      raw_transcript: null,
-      user_text: null,
-      user_message: userMessage,
-      assistant_content: tutor.message,
-      tutor: tutor.output,
-    }),
-    speak(env, tutor.output.reply.kannada),
-  ]);
-  return { session: session as Session, turn, audio };
+  // No audio here: the app speaks replies with the free phone voice and
+  // fetches the billed HD voice from /tts only when asked.
+  const turn = await insertTurn(db, {
+    session_id: session.id,
+    user_id: userId,
+    seq: 0,
+    raw_transcript: null,
+    user_text: null,
+    user_message: userMessage,
+    assistant_content: tutor.message,
+    tutor: tutor.output,
+  });
+  return { session: session as Session, turn };
 }
 
 export async function takeTurn(
@@ -108,7 +96,7 @@ export async function takeTurn(
   sessionId: string,
   text: string,
   rawTranscript: string | null
-): Promise<{ turn: TurnView; audio: string | null }> {
+): Promise<{ turn: TurnView }> {
   const session = await loadSession(db, userId, sessionId);
   const { data: history, error } = await db
     .from(TURNS)
@@ -138,7 +126,6 @@ export async function takeTurn(
     { sessionId }
   );
 
-  const audioPromise = speak(env, tutor.output.reply.kannada);
   const turn = await insertTurn(db, {
     session_id: sessionId,
     user_id: userId,
@@ -149,11 +136,8 @@ export async function takeTurn(
     assistant_content: tutor.message,
     tutor: tutor.output,
   });
-  const [audio] = await Promise.all([
-    audioPromise,
-    recordTurnResults(db, userId, turn.id, tutor.output),
-  ]);
-  return { turn, audio };
+  await recordTurnResults(db, userId, turn.id, tutor.output);
+  return { turn };
 }
 
 export async function getSession(
